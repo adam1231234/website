@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Pygame Playground</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --error: #ef4444;
+      --border: #475569;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--bg-secondary);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #16a34a;
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 220px 1fr 400px;
+      height: calc(100vh - 57px);
+    }
+
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .file-item {
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .file-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .file-item.active {
+      background: var(--accent);
+    }
+
+    .file-icon {
+      font-size: 14px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .upload-zone-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .asset-item {
+      padding: 6px 10px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .asset-delete {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .editor-container {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-tabs {
+      display: flex;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+
+    .editor-tab {
+      padding: 12px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .editor-tab:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .editor-tab.active {
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .editor-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #code-editor {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: none;
+      resize: none;
+      padding: 16px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .output-panel {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .output-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .canvas-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      background: #000;
+      image-rendering: pixelated;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .console-container {
+      height: 200px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .console-header {
+      padding: 8px 16px;
+      background: var(--bg-tertiary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .console-output {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .console-line {
+      margin-bottom: 4px;
+    }
+
+    .console-line.error {
+      color: var(--error);
+    }
+
+    .console-line.success {
+      color: var(--success);
+    }
+
+    .console-line.info {
+      color: var(--accent);
+    }
+
+    .status-bar {
+      background: var(--accent);
+      padding: 4px 16px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--bg-tertiary);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .loading-progress {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .modal-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .template-card {
+      padding: 16px;
+      background: var(--bg-primary);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .template-card:hover {
+      border-color: var(--accent);
+    }
+
+    .template-card.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .template-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .template-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .output-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading Python Environment...</div>
+    <div class="loading-progress" id="loading-progress">Initializing Pyodide</div>
+  </div>
+
+  <!-- New File Modal -->
+  <div class="modal-overlay" id="new-file-modal">
+    <div class="modal">
+      <div class="modal-title">Create New File</div>
+      <input type="text" class="modal-input" id="new-file-name" placeholder="filename.py">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('new-file-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createNewFile()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Templates Modal -->
+  <div class="modal-overlay" id="templates-modal">
+    <div class="modal">
+      <div class="modal-title">Choose a Template</div>
+      <div class="templates-grid">
+        <div class="template-card" data-template="pygame-basic">
+          <div class="template-name">🎮 Pygame Basic</div>
+          <div class="template-desc">Simple game loop with shapes</div>
+        </div>
+        <div class="template-card" data-template="pgzero-basic">
+          <div class="template-name">🕹️ Pygame Zero</div>
+          <div class="template-desc">Easy game with actors</div>
+        </div>
+        <div class="template-card" data-template="pygame-sprites">
+          <div class="template-name">👾 Sprite Demo</div>
+          <div class="template-desc">Animated sprites example</div>
+        </div>
+        <div class="template-card" data-template="physics">
+          <div class="template-name">⚽ Physics Sim</div>
+          <div class="template-desc">Bouncing balls simulation</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('templates-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="applyTemplate()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="share-modal">
+    <div class="modal">
+      <div class="modal-title">Share Project</div>
+      <input type="text" class="modal-input" id="share-link" readonly>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('share-modal')">Close</button>
+        <button class="btn btn-primary" onclick="copyShareLink()">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🐍</div>
+      <span>Python Playground</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="openModal('templates-modal')">📁 Templates</button>
+      <button class="btn btn-secondary" onclick="exportProject()">💾 Export</button>
+      <button class="btn btn-secondary" onclick="shareProject()">🔗 Share</button>
+      <button class="btn btn-danger" id="stop-btn" onclick="stopExecution()" style="display: none;">⏹ Stop</button>
+      <button class="btn btn-success" id="run-btn" onclick="runCode()">▶ Run</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Files</div>
+        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;" onclick="openModal('new-file-modal')">+ New File</button>
+        <div class="file-list" id="file-list"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Assets</div>
+        <div class="upload-zone" onclick="document.getElementById('file-upload').click()">
+          <div class="upload-zone-text">📤 Click or drag to upload<br>images, sounds</div>
+        </div>
+        <input type="file" id="file-upload" multiple accept="image/*,audio/*" style="display: none;" onchange="handleFileUpload(event)">
+        <div class="asset-list" id="asset-list"></div>
+      </div>
+    </aside>
+
+    <!-- Editor -->
+    <main class="editor-container">
+      <div class="editor-tabs" id="editor-tabs"></div>
+      <div class="editor-wrapper">
+        <textarea id="code-editor" spellcheck="false"></textarea>
+      </div>
+    </main>
+
+    <!-- Output Panel -->
+    <aside class="output-panel">
+      <div class="output-header">
+        <span class="output-title">🖥️ Game Display</span>
+        <span id="fps-counter" style="font-size: 12px; color: var(--text-secondary);">0 FPS</span>
+      </div>
+      <div class="canvas-container">
+        <canvas id="game-canvas" width="400" height="300"></canvas>
+      </div>
+      <div class="console-container">
+        <div class="console-header">
+          <span>📋 Console</span>
+          <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="clearConsole()">Clear</button>
+        </div>
+        <div class="console-output" id="console-output"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-item">
+      <span id="python-status">⏳ Loading Python...</span>
+    </div>
+    <div class="status-item">
+      <span id="file-status">No file open</span>
+    </div>
+  </div>
+
+  <!-- Pyodide Script -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+
+  <script>
+    // Global state
+    let pyodide = null;
+    let files = {};
+    let assets = {};
+    let currentFile = null;
+    let isRunning = false;
+    let animationFrameId = null;
+    let selectedTemplate = null;
+
+    // Code templates
+    const templates = {
+      'pygame-basic': `import pygame
+import math
+
+# Initialize
+WIDTH, HEIGHT = 400, 300
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Pygame Demo")
+clock = pygame.time.Clock()
+
+# Colors
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+RED = (255, 100, 100)
+BLUE = (100, 100, 255)
+GREEN = (100, 255, 100)
+
+# Game state
+x, y = WIDTH // 2, HEIGHT // 2
+angle = 0
+running = True
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+    
+    # Update
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]: x -= 5
+    if keys[pygame.K_RIGHT]: x += 5
+    if keys[pygame.K_UP]: y -= 5
+    if keys[pygame.K_DOWN]: y += 5
+    
+    angle += 2
+    
+    # Draw
+    screen.fill(BLACK)
+    
+    # Rotating square
+    for i in range(4):
+        a = math.radians(angle + i * 90)
+        px = x + math.cos(a) * 50
+        py = y + math.sin(a) * 50
+        pygame.draw.circle(screen, [RED, GREEN, BLUE, WHITE][i], (int(px), int(py)), 15)
+    
+    pygame.draw.circle(screen, WHITE, (x, y), 10)
+    
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+print("Game ended!")`,
+
+      'pgzero-basic': `# Pygame Zero Example
+WIDTH = 400
+HEIGHT = 300
+TITLE = "Pygame Zero Demo"
+
+# Player position
+player_x = WIDTH // 2
+player_y = HEIGHT // 2
+player_color = (100, 200, 255)
+score = 0
+
+# Target
+import random
+target_x = random.randint(20, WIDTH - 20)
+target_y = random.randint(20, HEIGHT - 20)
+
+def draw():
+    screen.fill((20, 20, 40))
+    
+    # Draw target
+    screen.draw.filled_circle((target_x, target_y), 15, (255, 200, 100))
+    
+    # Draw player
+    screen.draw.filled_circle((player_x, player_y), 20, player_color)
+    
+    # Draw score
+    screen.draw.text(f"Score: {score}", (10, 10), color="white", fontsize=24)
+    screen.draw.text("Use arrow keys to move!", (10, HEIGHT - 30), color="gray", fontsize=16)
+
+def update():
+    global player_x, player_y, target_x, target_y, score
+    
+    # Movement
+    if keyboard.left: player_x -= 5
+    if keyboard.right: player_x += 5
+    if keyboard.up: player_y -= 5
+    if keyboard.down: player_y += 5
+    
+    # Keep in bounds
+    player_x = max(20, min(WIDTH - 20, player_x))
+    player_y = max(20, min(HEIGHT - 20, player_y))
+    
+    # Check collision with target
+    dx = player_x - target_x
+    dy = player_y - target_y
+    if (dx * dx + dy * dy) < 35 * 35:
+        score += 1
+        target_x = random.randint(20, WIDTH - 20)
+        target_y = random.randint(20, HEIGHT - 20)
+        print(f"Score: {score}")`,
+
+      'pygame-sprites': `import pygame
+import math
+import random
+
+# Initialize
+WIDTH, HEIGHT = 400, 300
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+clock = pygame.time.Clock()
+
+class Particle:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.vx = random.uniform(-3, 3)
+        self.vy = random.uniform(-3, 3)
+        self.life = 255
+        self.color = (
+            random.randint(100, 255),
+            random.randint(100, 255),
+            random.randint(100, 255)
+        )
+        self.size = random.randint(3, 8)
+    
+    def update(self):
+        self.x += self.vx
+        self.y += self.vy
+        self.vy += 0.1  # gravity
+        self.life -= 3
+        return self.life > 0
+    
+    def draw(self, surface):
+        alpha = max(0, self.life)
+        color = (self.color[0], self.color[1], self.color[2])
+        pygame.draw.circle(surface, color, (int(self.x), int(self.y)), self.size)
+
+particles = []
+running = True
+
+print("Click anywhere to create particles!")
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            mx, my = pygame.mouse.get_pos()
+            for _ in range(20):
+                particles.append(Particle(mx, my))
+    
+    # Auto-spawn particles
+    if random.random() < 0.3:
+        particles.append(Particle(random.randint(0, WIDTH), 0))
+    
+    # Update
+    particles = [p for p in particles if p.update()]
+    
+    # Draw
+    screen.fill((10, 10, 20))
+    
+    for p in particles:
+        p.draw(screen)
+    
+    # Info
+    font = pygame.font.Font(None, 24)
+    text = font.render(f"Particles: {len(particles)}", True, (255, 255, 255))
+    screen.blit(text, (10, 10))
+    
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()`,
+
+      'physics': `import pygame
+import random
+import math
+
+# Initialize
+WIDTH, HEIGHT = 400, 300
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+clock = pygame.time.Clock()
+
+class Ball:
+    def __init__(self):
+        self.x = random.randint(50, WIDTH - 50)
+        self.y = random.randint(50, HEIGHT - 50)
+        self.vx = random.uniform(-4, 4)
+        self.vy = random.uniform(-4, 4)
+        self.radius = random.randint(10, 25)
+        self.color = (
+            random.randint(100, 255),
+            random.randint(100, 255),
+            random.randint(100, 255)
+        )
+        self.mass = self.radius
+    
+    def update(self):
+        self.vy += 0.2  # gravity
+        self.vx *= 0.999  # friction
+        self.vy *= 0.999
+        
+        self.x += self.vx
+        self.y += self.vy
+        
+        # Bounce off walls
+        if self.x - self.radius < 0:
+            self.x = self.radius
+            self.vx *= -0.9
+        if self.x + self.radius > WIDTH:
+            self.x = WIDTH - self.radius
+            self.vx *= -0.9
+        if self.y - self.radius < 0:
+            self.y = self.radius
+            self.vy *= -0.9
+        if self.y + self.radius > HEIGHT:
+            self.y = HEIGHT - self.radius
+            self.vy *= -0.9
+    
+    def draw(self, surface):
+        pygame.draw.circle(surface, self.color, (int(self.x), int(self.y)), self.radius)
+        # Highlight
+        highlight_pos = (int(self.x - self.radius * 0.3), int(self.y - self.radius * 0.3))
+        pygame.draw.circle(surface, (255, 255, 255), highlight_pos, self.radius // 4)
+
+def check_collision(b1, b2):
+    dx = b2.x - b1.x
+    dy = b2.y - b1.y
+    dist = math.sqrt(dx * dx + dy * dy)
+    
+    if dist < b1.radius + b2.radius and dist > 0:
+        # Normalize
+        nx, ny = dx / dist, dy / dist
+        
+        # Relative velocity
+        dvx = b1.vx - b2.vx
+        dvy = b1.vy - b2.vy
+        dvn = dvx * nx + dvy * ny
+        
+        if dvn > 0:
+            # Update velocities
+            m1, m2 = b1.mass, b2.mass
+            b1.vx -= (2 * m2 / (m1 + m2)) * dvn * nx
+            b1.vy -= (2 * m2 / (m1 + m2)) * dvn * ny
+            b2.vx += (2 * m1 / (m1 + m2)) * dvn * nx
+            b2.vy += (2 * m1 / (m1 + m2)) * dvn * ny
+            
+            # Separate balls
+            overlap = (b1.radius + b2.radius - dist) / 2
+            b1.x -= overlap * nx
+            b1.y -= overlap * ny
+            b2.x += overlap * nx
+            b2.y += overlap * ny
+
+balls = [Ball() for _ in range(8)]
+running = True
+
+print("Physics simulation with", len(balls), "balls")
+print("Click to add more balls!")
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            ball = Ball()
+            ball.x, ball.y = pygame.mouse.get_pos()
+            balls.append(ball)
+            print(f"Added ball! Total: {len(balls)}")
+    
+    # Update
+    for ball in balls:
+        ball.update()
+    
+    # Collisions
+    for i in range(len(balls)):
+        for j in range(i + 1, len(balls)):
+            check_collision(balls[i], balls[j])
+    
+    # Draw
+    screen.fill((20, 25, 35))
+    
+    for ball in balls:
+        ball.draw(screen)
+    
+    font = pygame.font.Font(None, 24)
+    text = font.render(f"Balls: {len(balls)}", True, (255, 255, 255))
+    screen.blit(text, (10, 10))
+    
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()`
+    };
+
+    // Default file
+    const defaultCode = `# Welcome to Python Playground!
+# This environment supports Pygame and Pygame Zero
+
+print("Hello, Python!")
+print("Click 'Templates' to load example games")
+print("Or write your own code below:")
+
+# Simple example
+for i in range(5):
+    print(f"  {i + 1}. Python is awesome!")
+
+print("\\nClick 'Run' to execute your code!")
+`;
+
+    // Initialize
+    async function init() {
+      updateProgress("Loading Pyodide runtime...");
+      
+      try {
+        pyodide = await loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/"
+        });
+        
+        updateProgress("Installing packages...");
+        
+        // Set up Python environment
+        await pyodide.runPythonAsync(`
+import sys
+import js
+from js import document, console
+
+# Custom print function
+_original_print = print
+def custom_print(*args, **kwargs):
+    text = ' '.join(str(arg) for arg in args)
+    js.logToConsole(text)
+    _original_print(*args, **kwargs)
+
+print = custom_print
+__builtins__.print = custom_print
+        `);
+        
+        updateProgress("Ready!");
+        document.getElementById('loading-overlay').classList.add('hidden');
+        document.getElementById('python-status').textContent = '✅ Python Ready';
+        
+        // Initialize files
+        files['main.py'] = defaultCode;
+        currentFile = 'main.py';
+        
+        // Check for shared project in URL
+        loadFromURL();
+        
+        updateFileList();
+        updateEditorTabs();
+        loadFileContent();
+        
+      } catch (error) {
+        updateProgress("Error: " + error.message);
+        console.error(error);
+      }
+    }
+
+    function updateProgress(text) {
+      document.getElementById('loading-progress').textContent = text;
+    }
+
+    // Console logging
+    window.logToConsole = function(text, type = '') {
+      const output = document.getElementById('console-output');
+      const line = document.createElement('div');
+      line.className = 'console-line ' + type;
+      line.textContent = text;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    };
+
+    function clearConsole() {
+      document.getElementById('console-output').innerHTML = '';
+    }
+
+    // File management
+    function updateFileList() {
+      const list = document.getElementById('file-list');
+      list.innerHTML = '';
+      
+      Object.keys(files).forEach(name => {
+        const item = document.createElement('div');
+        item.className = 'file-item' + (name === currentFile ? ' active' : '');
+        item.innerHTML = `<span class="file-icon">📄</span><span>${name}</span>`;
+        item.onclick = () => switchFile(name);
+        list.appendChild(item);
+      });
+    }
+
+    function updateEditorTabs() {
+      const tabs = document.getElementById('editor-tabs');
+      tabs.innerHTML = '';
+      
+      Object.keys(files).forEach(name => {
+        const tab = document.createElement('div');
+        tab.className = 'editor-tab' + (name === currentFile ? ' active' : '');
+        tab.innerHTML = `<span class="file-icon">📄</span><span>${name}</span>`;
+        tab.onclick = () => switchFile(name);
+        tabs.appendChild(tab);
+      });
+    }
+
+    function switchFile(name) {
+      saveCurrentFile();
+      currentFile = name;
+      loadFileContent();
+      updateFileList();
+      updateEditorTabs();
+      document.getElementById('file-status').textContent = name;
+    }
+
+    function saveCurrentFile() {
+      if (currentFile) {
+        files[currentFile] = document.getElementById('code-editor').value;
+      }
+    }
+
+    function loadFileContent() {
+      if (currentFile && files[currentFile]) {
+        document.getElementById('code-editor').value = files[currentFile];
+        document.getElementById('file-status').textContent = currentFile;
+      }
+    }
+
+    function createNewFile() {
+      const name = document.getElementById('new-file-name').value.trim();
+      if (name && !files[name]) {
+        files[name] = '# ' + name + '\n';
+        closeModal('new-file-modal');
+        document.getElementById('new-file-name').value = '';
+        switchFile(name);
+      }
+    }
+
+    // Asset management
+    function handleFileUpload(event) {
+      const fileList = event.target.files;
+      
+      Array.from(fileList).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const folder = file.type.startsWith('image/') ? 'images' : 'sounds';
+          const path = folder + '/' + file.name;
+          assets[path] = e.target.result;
+          updateAssetList();
+          logToConsole(`Uploaded: ${path}`, 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateAssetList() {
+      const list = document.getElementById('asset-list');
+      list.innerHTML = '';
+      
+      Object.keys(assets).forEach(path => {
+        const item = document.createElement('div');
+        item.className = 'asset-item';
+        item.innerHTML = `
+          <span>${path}</span>
+          <button class="asset-delete" onclick="deleteAsset('${path}')">×</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function deleteAsset(path) {
+      delete assets[path];
+      updateAssetList();
+    }
+
+    // Modal management
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Templates
+    document.querySelectorAll('.template-card').forEach(card => {
+      card.onclick = () => {
+        document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedTemplate = card.dataset.template;
+      };
+    });
+
+    function applyTemplate() {
+      if (selectedTemplate && templates[selectedTemplate]) {
+        files['main.py'] = templates[selectedTemplate];
+        currentFile = 'main.py';
+        loadFileContent();
+        closeModal('templates-modal');
+        logToConsole('Template loaded: ' + selectedTemplate, 'info');
+      }
+    }
+
+    // Code execution
+    async function runCode() {
+      if (!pyodide || isRunning) return;
+      
+      saveCurrentFile();
+      clearConsole();
+      
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      isRunning = true;
+      document.getElementById('run-btn').style.display = 'none';
+      document.getElementById('stop-btn').style.display = 'flex';
+      
+      logToConsole('Running...', 'info');
+      
+      const code = files[currentFile] || '';
+      
+      // Check if it's Pygame Zero code
+      const isPgzero = code.includes('def draw()') || code.includes('def update()');
+      
+      try {
+        // Set up canvas bridge
+        await pyodide.runPythonAsync(`
+import sys
+
+# Mock pygame module for canvas rendering
+class MockPygame:
+    K_LEFT = 276
+    K_RIGHT = 275
+    K_UP = 273
+    K_DOWN = 274
+    K_SPACE = 32
+    K_RETURN = 13
+    K_ESCAPE = 27
+    
+    QUIT = 256
+    KEYDOWN = 768
+    KEYUP = 769
+    MOUSEBUTTONDOWN = 1025
+    MOUSEBUTTONUP = 1026
+    MOUSEMOTION = 1024
+    
+    class display:
+        _width = 400
+        _height = 300
+        _caption = "Game"
+        
+        @staticmethod
+        def set_mode(size):
+            MockPygame.display._width = size[0]
+            MockPygame.display._height = size[1]
+            return MockSurface(size[0], size[1])
+        
+        @staticmethod
+        def set_caption(title):
+            MockPygame.display._caption = title
+        
+        @staticmethod
+        def flip():
+            import js
+            js.renderFrame()
+        
+        @staticmethod
+        def update():
+            import js
+            js.renderFrame()
+    
+    class draw:
+        @staticmethod
+        def circle(surface, color, pos, radius):
+            surface._commands.append(('circle', color, pos, radius))
+        
+        @staticmethod
+        def rect(surface, color, rect):
+            surface._commands.append(('rect', color, rect))
+        
+        @staticmethod
+        def line(surface, color, start, end, width=1):
+            surface._commands.append(('line', color, start, end, width))
+        
+        @staticmethod
+        def polygon(surface, color, points):
+            surface._commands.append(('polygon', color, points))
+    
+    class event:
+        _events = []
+        
+        @staticmethod
+        def get():
+            import js
+            events = []
+            
+            # Check for quit
+            if js.shouldQuit:
+                events.append(MockEvent(MockPygame.QUIT))
+            
+            # Add mouse events
+            if js.mouseClicked:
+                events.append(MockEvent(MockPygame.MOUSEBUTTONDOWN))
+                js.mouseClicked = False
+            
+            return events
+    
+    class key:
+        @staticmethod
+        def get_pressed():
+            import js
+            keys = [False] * 512
+            pressed = js.getPressedKeys()
+            
+            if 'ArrowLeft' in pressed: keys[276] = True
+            if 'ArrowRight' in pressed: keys[275] = True
+            if 'ArrowUp' in pressed: keys[273] = True
+            if 'ArrowDown' in pressed: keys[274] = True
+            if ' ' in pressed: keys[32] = True
+            if 'Enter' in pressed: keys[13] = True
+            if 'Escape' in pressed: keys[27] = True
+            
+            return keys
+    
+    class mouse:
+        @staticmethod
+        def get_pos():
+            import js
+            return (js.mouseX, js.mouseY)
+        
+        @staticmethod
+        def get_pressed():
+            import js
+            return (js.mousePressed, False, False)
+    
+    class time:
+        class Clock:
+            def __init__(self):
+                self._last = 0
+            
+            def tick(self, fps):
+                import js
+                js.setTargetFPS(fps)
+                return 16
+    
+    class font:
+        @staticmethod
+        def init():
+            pass
+        
+        class Font:
+            def __init__(self, name, size):
+                self.size = size or 24
+            
+            def render(self, text, antialias, color):
+                surf = MockSurface(len(text) * 10, self.size + 4)
+                surf._text = text
+                surf._text_color = color
+                surf._text_size = self.size
+                return surf
+    
+    @staticmethod
+    def init():
+        pass
+    
+    @staticmethod
+    def quit():
+        pass
+
+class MockEvent:
+    def __init__(self, type):
+        self.type = type
+
+class MockSurface:
+    def __init__(self, w, h):
+        self.width = w
+        self.height = h
+        self._commands = []
+        self._text = None
+        self._text_color = None
+        self._text_size = None
+    
+    def fill(self, color):
+        self._commands = [('fill', color)]
+    
+    def blit(self, source, pos):
+        if source._text:
+            self._commands.append(('text', source._text, source._text_color, pos, source._text_size))
+        else:
+            self._commands.append(('blit', source._commands, pos))
+    
+    def get_rect(self):
+        return MockRect(0, 0, self.width, self.height)
+    
+    def get_width(self):
+        return self.width
+    
+    def get_height(self):
+        return self.height
+
+class MockRect:
+    def __init__(self, x, y, w, h):
+        self.x = x
+        self.y = y
+        self.width = w
+        self.height = h
+        self.left = x
+        self.top = y
+        self.right = x + w
+        self.bottom = y + h
+        self.centerx = x + w // 2
+        self.centery = y + h // 2
+
+# Install mock pygame
+sys.modules['pygame'] = MockPygame
+sys.modules['pygame.display'] = MockPygame.display
+sys.modules['pygame.draw'] = MockPygame.draw
+sys.modules['pygame.event'] = MockPygame.event
+sys.modules['pygame.key'] = MockPygame.key
+sys.modules['pygame.mouse'] = MockPygame.mouse
+sys.modules['pygame.time'] = MockPygame.time
+sys.modules['pygame.font'] = MockPygame.font
+
+pygame = MockPygame
+        `);
+
+        // Set up JS globals
+        window.shouldQuit = false;
+        window.pressedKeys = new Set();
+        window.mouseX = 0;
+        window.mouseY = 0;
+        window.mousePressed = false;
+        window.mouseClicked = false;
+        window.targetFPS = 60;
+        window.currentScreen = null;
+        window.frameCount = 0;
+        window.lastFpsTime = performance.now();
+        
+        window.getPressedKeys = () => Array.from(window.pressedKeys);
+        window.setTargetFPS = (fps) => { window.targetFPS = fps; };
+        
+        // Set up canvas events
+        canvas.onmousemove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          window.mouseX = Math.floor((e.clientX - rect.left) * (canvas.width / rect.width));
+          window.mouseY = Math.floor((e.clientY - rect.top) * (canvas.height / rect.height));
+        };
+        
+        canvas.onmousedown = () => {
+          window.mousePressed = true;
+          window.mouseClicked = true;
+        };
+        
+        canvas.onmouseup = () => {
+          window.mousePressed = false;
+        };
+        
+        document.onkeydown = (e) => {
+          window.pressedKeys.add(e.key);
+          e.preventDefault();
+        };
+        
+        document.onkeyup = (e) => {
+          window.pressedKeys.delete(e.key);
+        };
+        
+        // Render function
+        window.renderFrame = () => {
+          try {
+            const screen = pyodide.globals.get('screen');
+            if (!screen) return;
+            
+            const commands = screen._commands.toJs ? screen._commands.toJs() : screen._commands;
+            
+            commands.forEach(cmd => {
+              const type = cmd[0];
+              
+              if (type === 'fill') {
+                const color = cmd[1];
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
+              else if (type === 'circle') {
+                const color = cmd[1];
+                const pos = cmd[2];
+                const radius = cmd[3];
+                ctx.beginPath();
+                ctx.arc(pos[0], pos[1], radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fill();
+              }
+              else if (type === 'rect') {
+                const color = cmd[1];
+                const rect = cmd[2];
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
+              }
+              else if (type === 'line') {
+                const color = cmd[1];
+                const start = cmd[2];
+                const end = cmd[3];
+                const width = cmd[4] || 1;
+                ctx.strokeStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(start[0], start[1]);
+                ctx.lineTo(end[0], end[1]);
+                ctx.stroke();
+              }
+              else if (type === 'text') {
+                const text = cmd[1];
+                const color = cmd[2];
+                const pos = cmd[3];
+                const size = cmd[4] || 16;
+                ctx.font = `${size}px sans-serif`;
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fillText(text, pos[0], pos[1] + size);
+              }
+            });
+            
+            // FPS counter
+            window.frameCount++;
+            const now = performance.now();
+            if (now - window.lastFpsTime >= 1000) {
+              document.getElementById('fps-counter').textContent = window.frameCount + ' FPS';
+              window.frameCount = 0;
+              window.lastFpsTime = now;
+            }
+          } catch (e) {
+            console.error('Render error:', e);
+          }
+        };
+        
+        if (isPgzero) {
+          // Pygame Zero mode
+          await pyodide.runPythonAsync(`
+# Pygame Zero compatibility layer
+import random
+
+class Screen:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+        self._commands = []
+    
+    def fill(self, color):
+        if isinstance(color, str):
+            colors = {
+                'black': (0, 0, 0), 'white': (255, 255, 255),
+                'red': (255, 0, 0), 'green': (0, 255, 0), 'blue': (0, 0, 255),
+                'yellow': (255, 255, 0), 'cyan': (0, 255, 255), 'magenta': (255, 0, 255),
+                'gray': (128, 128, 128), 'grey': (128, 128, 128)
+            }
+            color = colors.get(color.lower(), (0, 0, 0))
+        self._commands = [('fill', color)]
+    
+    def blit(self, image, pos):
+        pass
+    
+    class draw:
+        @staticmethod
+        def circle(pos, radius, color, screen_ref):
+            if isinstance(color, str):
+                colors = {
+                    'black': (0, 0, 0), 'white': (255, 255, 255),
+                    'red': (255, 0, 0), 'green': (0, 255, 0), 'blue': (0, 0, 255),
+                    'yellow': (255, 255, 0), 'cyan': (0, 255, 255), 'magenta': (255, 0, 255)
+                }
+                color = colors.get(color.lower(), (255, 255, 255))
+            screen_ref._commands.append(('circle', color, pos, radius))
+        
+        @staticmethod
+        def filled_circle(pos, radius, color, screen_ref):
+            Screen.draw.circle(pos, radius, color, screen_ref)
+        
+        @staticmethod
+        def rect(rect, color, screen_ref):
+            if isinstance(color, str):
+                colors = {
+                    'black': (0, 0, 0), 'white': (255, 255, 255),
+                    'red': (255, 0, 0), 'green': (0, 255, 0), 'blue': (0, 0, 255)
+                }
+                color = colors.get(color.lower(), (255, 255, 255))
+            screen_ref._commands.append(('rect', color, rect))
+        
+        @staticmethod
+        def text(text, pos, color='white', fontsize=24, screen_ref=None):
+            if isinstance(color, str):
+                colors = {
+                    'black': (0, 0, 0), 'white': (255, 255, 255),
+                    'red': (255, 0, 0), 'green': (0, 255, 0), 'blue': (0, 0, 255),
+                    'gray': (128, 128, 128), 'grey': (128, 128, 128)
+                }
+                color = colors.get(color.lower(), (255, 255, 255))
+            if screen_ref:
+                screen_ref._commands.append(('text', text, color, pos, fontsize))
+
+class ScreenDrawProxy:
+    def __init__(self, screen):
+        self._screen = screen
+    
+    def circle(self, pos, radius, color):
+        Screen.draw.circle(pos, radius, color, self._screen)
+    
+    def filled_circle(self, pos, radius, color):
+        Screen.draw.filled_circle(pos, radius, color, self._screen)
+    
+    def rect(self, rect, color):
+        Screen.draw.rect(rect, color, self._screen)
+    
+    def text(self, text, pos, color='white', fontsize=24):
+        Screen.draw.text(text, pos, color, fontsize, self._screen)
+
+class Keyboard:
+    def __init__(self):
+        pass
+    
+    def __getattr__(self, name):
+        import js
+        keys = js.getPressedKeys()
+        mapping = {
+            'left': 'ArrowLeft', 'right': 'ArrowRight',
+            'up': 'ArrowUp', 'down': 'ArrowDown',
+            'space': ' ', 'return_': 'Enter', 'escape': 'Escape'
+        }
+        return mapping.get(name, name) in keys
+
+keyboard = Keyboard()
+          `);
+          
+          // Execute user code to define WIDTH, HEIGHT, draw, update
+          await pyodide.runPythonAsync(code);
+          
+          // Get dimensions
+          let width = 400, height = 300;
+          try {
+            width = pyodide.globals.get('WIDTH') || 400;
+            height = pyodide.globals.get('HEIGHT') || 300;
+          } catch (e) {}
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Create screen
+          await pyodide.runPythonAsync(`
+screen = Screen(${width}, ${height})
+screen.draw = ScreenDrawProxy(screen)
+          `);
+          
+          // Game loop
+          const gameLoop = async () => {
+            if (!isRunning) return;
+            
+            try {
+              // Call update if exists
+              try {
+                await pyodide.runPythonAsync(`
+if 'update' in dir():
+    update()
+                `);
+              } catch (e) {}
+              
+              // Call draw
+              await pyodide.runPythonAsync(`
+if 'draw' in dir():
+    draw()
+              `);
+              
+              window.renderFrame();
+              
+            } catch (e) {
+              logToConsole('Error: ' + e.message, 'error');
+              stopExecution();
+              return;
+            }
+            
+            animationFrameId = requestAnimationFrame(gameLoop);
+          };
+          
+          gameLoop();
+          
+        } else {
+          // Regular Pygame mode - run code directly
+          await pyodide.runPythonAsync(code);
+        }
+        
+        if (!isPgzero) {
+          logToConsole('Execution completed', 'success');
+          stopExecution();
+        }
+        
+      } catch (error) {
+        logToConsole('Error: ' + error.message, 'error');
+        console.error(error);
+        stopExecution();
+      }
+    }
+
+    function stopExecution() {
+      isRunning = false;
+      window.shouldQuit = true;
+      
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      
+      document.getElementById('run-btn').style.display = 'flex';
+      document.getElementById('stop-btn').style.display = 'none';
+      
+      logToConsole('Stopped', 'info');
+    }
+
+    // Export/Import
+    function exportProject() {
+      saveCurrentFile();
+      
+      const project = {
+        files: files,
+        assets: assets,
+        version: 1
+      };
+      
+      const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'python-project.json';
+      a.click();
+      
+      URL.revokeObjectURL(url);
+      logToConsole('Project exported!', 'success');
+    }
+
+    function shareProject() {
+      saveCurrentFile();
+      
+      const project = {
+        files: files,
+        assets: {}  // Don't share large assets in URL
+      };
+      
+      const encoded = btoa(encodeURIComponent(JSON.stringify(project)));
+      const shareUrl = window.location.origin + window.location.pathname + '?project=' + encoded;
+      
+      document.getElementById('share-link').value = shareUrl;
+      openModal('share-modal');
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('share-link');
+      input.select();
+      document.execCommand('copy');
+      logToConsole('Link copied to clipboard!', 'success');
+    }
+
+    function loadFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const projectData = params.get('project');
+      
+      if (projectData) {
+        try {
+          const project = JSON.parse(decodeURIComponent(atob(projectData)));
+          files = project.files || {};
+          assets = project.assets || {};
+          
+          if (Object.keys(files).length > 0) {
+            currentFile = Object.keys(files)[0];
+          }
+          
+          logToConsole('Project loaded from URL!', 'success');
+        } catch (e) {
+          console.error('Failed to load project from URL:', e);
+        }
+      }
+    }
+
+    // Tab key support in editor
+    document.getElementById('code-editor').addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 4;
+      }
+    });
+
+    // Auto-save
+    setInterval(() => {
+      saveCurrentFile();
+      try {
+        localStorage.setItem('python-playground-files', JSON.stringify(files));
+        localStorage.setItem('python-playground-assets', JSON.stringify(assets));
+      } catch (e) {}
+    }, 5000);
+
+    // Load saved data
+    try {
+      const savedFiles = localStorage.getItem('python-playground-files');
+      const savedAssets = localStorage.getItem('python-playground-assets');
+      
+      if (savedFiles) {
+        const parsed = JSON.parse(savedFiles);
+        if (Object.keys(parsed).length > 0) {
+          files = parsed;
+        }
+      }
+      
+      if (savedAssets) {
+        assets = JSON.parse(savedAssets);
+      }
+    } catch (e) {}
+
+    // Initialize
+    init();
+  </script>
+</body>
+</html>
