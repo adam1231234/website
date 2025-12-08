@@ -3,19 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PyRunner - Python IDE</title>
+  <title>PyRunner - Browser Python IDE</title>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #18181b;
+      --bg-tertiary: #1f1f23;
+      --bg-code: #0f0f14;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text-primary: #e4e4e7;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0a0a0f;
-      color: #e4e4e7;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -24,11 +37,12 @@
     /* Header */
     header {
       background: linear-gradient(to right, #0f0f1a, #1a1a2e);
-      border-bottom: 1px solid #27272a;
-      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding: 0.875rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .logo {
@@ -38,21 +52,22 @@
     }
 
     .logo-icon {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      border-radius: 8px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: bold;
-      font-size: 1.1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: white;
     }
 
     .logo h1 {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      background: linear-gradient(to right, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -63,35 +78,37 @@
       align-items: center;
       gap: 0.5rem;
       font-size: 0.875rem;
-      color: #a1a1aa;
+      color: var(--text-secondary);
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: #f59e0b;
-      animation: pulse 2s infinite;
+      background: var(--warning);
+      animation: pulse 1.5s ease-in-out infinite;
     }
 
     .status-dot.ready {
-      background: #22c55e;
+      background: var(--success);
       animation: none;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.9); }
     }
 
-    /* Main Layout */
+    /* Main */
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       padding: 1rem;
       gap: 1rem;
-      max-height: calc(100vh - 70px);
+      min-height: 0;
+      overflow: hidden;
     }
 
     /* Toolbar */
@@ -100,45 +117,49 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .btn {
       padding: 0.5rem 1rem;
-      border-radius: 6px;
+      border-radius: 8px;
       border: none;
       font-size: 0.875rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      transition: all 0.2s;
+      transition: all 0.15s ease;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: white;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
     }
 
     .btn-primary:disabled {
-      opacity: 0.5;
+      opacity: 0.6;
       cursor: not-allowed;
       transform: none;
     }
 
     .btn-secondary {
-      background: #27272a;
-      color: #e4e4e7;
-      border: 1px solid #3f3f46;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background: #3f3f46;
+      background: var(--border-hover);
+      border-color: var(--border-hover);
     }
 
     .btn-danger {
@@ -152,24 +173,31 @@
 
     select {
       padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      border: 1px solid #3f3f46;
-      background: #18181b;
-      color: #e4e4e7;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
       font-size: 0.875rem;
       cursor: pointer;
-    }
-
-    select:focus {
       outline: none;
-      border-color: #3b82f6;
     }
 
-    .spacer {
-      flex: 1;
+    select:hover { border-color: var(--border-hover); }
+    select:focus { border-color: var(--accent); }
+
+    .spacer { flex: 1; }
+
+    .kbd {
+      padding: 0.25rem 0.5rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: inherit;
     }
 
-    /* Panels Container */
+    /* Panels */
     .panels {
       flex: 1;
       display: grid;
@@ -185,23 +213,24 @@
       }
     }
 
-    /* Panel */
     .panel {
-      background: #18181b;
-      border: 1px solid #27272a;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
       border-radius: 12px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-height: 0;
     }
 
     .panel-header {
       padding: 0.75rem 1rem;
-      background: #1f1f23;
-      border-bottom: 1px solid #27272a;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .panel-title {
@@ -210,169 +239,173 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      color: var(--text-primary);
     }
 
     .panel-title svg {
       width: 16px;
       height: 16px;
-      color: #3b82f6;
+      color: var(--accent);
     }
 
-    /* Code Editor */
-    .editor-container {
+    /* Libraries */
+    .libraries {
+      padding: 0.625rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .lib-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .lib-pill {
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .lib-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .lib-pill.installed {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--success);
+      color: #4ade80;
+    }
+
+    .lib-pill.loading {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    /* Editor */
+    .editor-wrap {
       flex: 1;
       display: flex;
+      min-height: 0;
       overflow: hidden;
     }
 
-    .line-numbers {
+    .line-nums {
       padding: 1rem 0.75rem;
-      background: #0f0f14;
-      color: #52525b;
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 0.875rem;
-      line-height: 1.6;
+      background: var(--bg-code);
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
       text-align: right;
       user-select: none;
-      border-right: 1px solid #27272a;
-      overflow: hidden;
+      border-right: 1px solid var(--border);
+      overflow-y: hidden;
+      min-width: 3rem;
     }
 
     #editor {
       flex: 1;
       padding: 1rem;
-      background: #0f0f14;
-      color: #e4e4e7;
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 0.875rem;
-      line-height: 1.6;
+      background: var(--bg-code);
+      color: var(--text-primary);
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
       border: none;
       resize: none;
       outline: none;
       overflow: auto;
       tab-size: 4;
+      white-space: pre;
     }
 
-    #editor::placeholder {
-      color: #52525b;
+    #editor::placeholder { color: var(--text-muted); }
+
+    /* Output */
+    .output-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
     }
 
-    /* Output Console */
+    #plot-area {
+      display: none;
+      padding: 1rem;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    #plot-area.visible { display: block; }
+
+    #plot-area img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+    }
+
     #output {
       flex: 1;
       padding: 1rem;
-      background: #0f0f14;
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 0.875rem;
-      line-height: 1.6;
+      background: var(--bg-code);
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
       overflow: auto;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .output-line {
-      margin-bottom: 0.25rem;
-    }
+    .out-line { margin-bottom: 0.125rem; }
+    .out-error { color: #f87171; }
+    .out-success { color: #4ade80; }
+    .out-info { color: #60a5fa; }
+    .out-warn { color: #fbbf24; }
 
-    .output-error {
-      color: #f87171;
-    }
-
-    .output-success {
-      color: #4ade80;
-    }
-
-    .output-info {
-      color: #60a5fa;
-    }
-
-    .output-warning {
-      color: #fbbf24;
-    }
-
-    /* Library Pills */
-    .library-section {
-      padding: 0.5rem 1rem;
-      border-bottom: 1px solid #27272a;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .library-label {
-      font-size: 0.75rem;
-      color: #71717a;
-      margin-right: 0.25rem;
-    }
-
-    .library-pill {
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      border: 1px solid #3f3f46;
-      background: #27272a;
-      color: #a1a1aa;
-    }
-
-    .library-pill:hover {
-      border-color: #3b82f6;
-      color: #e4e4e7;
-    }
-
-    .library-pill.installed {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: #22c55e;
-      color: #4ade80;
-    }
-
-    .library-pill.loading {
-      opacity: 0.5;
-      cursor: wait;
-    }
-
-    /* Canvas Container for Matplotlib */
-    #plot-container {
-      display: none;
-      padding: 1rem;
-      background: #0f0f14;
-    }
-
-    #plot-container.visible {
-      display: block;
-    }
-
-    #plot-container img {
-      max-width: 100%;
-      border-radius: 8px;
-    }
-
-    /* Loading Spinner */
+    /* Spinner */
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid #3f3f46;
-      border-top-color: #3b82f6;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.7s linear infinite;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Keyboard shortcut hint */
-    .kbd {
-      padding: 0.125rem 0.375rem;
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      border-radius: 4px;
+    /* Footer */
+    footer {
+      padding: 0.75rem 1.5rem;
+      border-top: 1px solid var(--border);
       font-size: 0.75rem;
-      font-family: inherit;
-      color: #a1a1aa;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
     }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -382,482 +415,590 @@
       <h1>PyRunner</h1>
     </div>
     <div class="status">
-      <div class="status-dot" id="status-dot"></div>
-      <span id="status-text">Loading Python...</span>
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Loading Python...</span>
     </div>
   </header>
 
   <main>
     <div class="toolbar">
-      <button class="btn btn-primary" id="run-btn" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button class="btn btn-primary" id="runBtn" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
-        Run
+        Run Code
       </button>
-      <button class="btn btn-danger" id="clear-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-        Clear
-      </button>
+      <button class="btn btn-secondary" id="clearBtn">Clear All</button>
       <select id="examples">
         <option value="">Load Example...</option>
         <option value="hello">Hello World</option>
+        <option value="loops">Loops & Lists</option>
         <option value="fibonacci">Fibonacci</option>
-        <option value="factorial">Factorial</option>
-        <option value="prime">Prime Numbers</option>
-        <option value="numpy">NumPy Array</option>
+        <option value="primes">Prime Numbers</option>
+        <option value="classes">Classes & OOP</option>
+        <option value="numpy">NumPy Arrays</option>
         <option value="matplotlib">Matplotlib Plot</option>
         <option value="pandas">Pandas DataFrame</option>
-        <option value="statistics">Statistics</option>
+        <option value="requests">HTTP Requests</option>
       </select>
       <span class="spacer"></span>
-      <span class="kbd">Ctrl + Enter</span>
+      <span class="kbd">Ctrl + Enter to run</span>
     </div>
 
     <div class="panels">
+      <!-- Editor Panel -->
       <div class="panel">
         <div class="panel-header">
           <span class="panel-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
             </svg>
-            Code Editor
+            Editor
           </span>
         </div>
-        <div class="library-section">
-          <span class="library-label">Libraries:</span>
-          <button class="library-pill" data-lib="numpy">numpy</button>
-          <button class="library-pill" data-lib="matplotlib">matplotlib</button>
-          <button class="library-pill" data-lib="pandas">pandas</button>
-          <button class="library-pill" data-lib="scipy">scipy</button>
-          <button class="library-pill" data-lib="sympy">sympy</button>
-          <button class="library-pill" data-lib="scikit-learn">sklearn</button>
+        <div class="libraries">
+          <span class="lib-label">Packages:</span>
+          <button class="lib-pill" data-pkg="numpy">numpy</button>
+          <button class="lib-pill" data-pkg="matplotlib">matplotlib</button>
+          <button class="lib-pill" data-pkg="pandas">pandas</button>
+          <button class="lib-pill" data-pkg="scipy">scipy</button>
+          <button class="lib-pill" data-pkg="sympy">sympy</button>
+          <button class="lib-pill" data-pkg="scikit-learn">sklearn</button>
+          <button class="lib-pill" data-pkg="networkx">networkx</button>
+          <button class="lib-pill" data-pkg="pillow">PIL</button>
         </div>
-        <div class="editor-container">
-          <div class="line-numbers" id="line-numbers">1</div>
-          <textarea id="editor" placeholder="# Write your Python code here..." spellcheck="false">
+        <div class="editor-wrap">
+          <div class="line-nums" id="lineNums">1</div>
+          <textarea id="editor" spellcheck="false" placeholder="# Write Python code here...">
 # Welcome to PyRunner!
-# Press Ctrl+Enter or click Run to execute
+# A Python IDE that runs entirely in your browser.
+# Press Ctrl+Enter or click "Run Code" to execute.
 
 def greet(name):
-    return f"Hello, {name}!"
+    """A simple greeting function"""
+    return f"Hello, {name}! Welcome to PyRunner."
 
+# Call our function
 message = greet("World")
 print(message)
 
-# Try some math
-for i in range(1, 6):
-    print(f"{i}² = {i**2}")</textarea>
+# Some math
+print("\nSquares from 1 to 10:")
+squares = [x**2 for x in range(1, 11)]
+print(squares)
+
+# Dictionary example
+person = {
+    "name": "Alice",
+    "age": 28,
+    "skills": ["Python", "JavaScript", "SQL"]
+}
+
+print(f"\n{person['name']} knows: {', '.join(person['skills'])}")</textarea>
         </div>
       </div>
 
+      <!-- Output Panel -->
       <div class="panel">
         <div class="panel-header">
           <span class="panel-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="4 17 10 11 4 5"></polyline>
               <line x1="12" y1="19" x2="20" y2="19"></line>
             </svg>
             Output
           </span>
-          <button class="btn btn-secondary" id="clear-output-btn" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
-            Clear
-          </button>
+          <button class="btn btn-secondary" id="clearOutput" style="padding:0.25rem 0.5rem;font-size:0.75rem;">Clear</button>
         </div>
-        <div id="plot-container"></div>
-        <div id="output"></div>
+        <div class="output-content">
+          <div id="plotArea"></div>
+          <div id="output"></div>
+        </div>
       </div>
     </div>
   </main>
 
+  <footer>
+    Powered by <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> — Python in the browser via WebAssembly
+  </footer>
+
   <script>
-    // State
+    // ========== State ==========
     let pyodide = null;
     let isRunning = false;
-    const installedLibs = new Set();
+    const installedPkgs = new Set();
 
-    // DOM Elements
+    // ========== DOM Elements ==========
     const editor = document.getElementById('editor');
     const output = document.getElementById('output');
-    const lineNumbers = document.getElementById('line-numbers');
-    const runBtn = document.getElementById('run-btn');
-    const clearBtn = document.getElementById('clear-btn');
-    const clearOutputBtn = document.getElementById('clear-output-btn');
-    const examplesSelect = document.getElementById('examples');
-    const statusDot = document.getElementById('status-dot');
-    const statusText = document.getElementById('status-text');
-    const plotContainer = document.getElementById('plot-container');
-    const libraryPills = document.querySelectorAll('.library-pill');
+    const lineNums = document.getElementById('lineNums');
+    const runBtn = document.getElementById('runBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const clearOutput = document.getElementById('clearOutput');
+    const examples = document.getElementById('examples');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const plotArea = document.getElementById('plotArea');
+    const pkgPills = document.querySelectorAll('.lib-pill');
 
-    // Code Examples
-    const examples = {
-      hello: `# Hello World Example
+    // ========== Code Examples ==========
+    const codeExamples = {
+      hello: `# Hello World
 print("Hello, World!")
-print("Welcome to PyRunner!")
+print("Python is running in your browser!")
 
-name = "Python"
-version = 3.11
-print(f"Running {name} {version}")`,
+name = input("What's your name? ") or "Friend"
+print(f"Nice to meet you, {name}!")`,
 
-      fibonacci: `# Fibonacci Sequence
+      loops: `# Loops and List Comprehensions
+print("For Loop:")
+for i in range(5):
+    print(f"  Iteration {i}")
+
+print("\\nWhile Loop:")
+count = 0
+while count < 3:
+    print(f"  Count: {count}")
+    count += 1
+
+print("\\nList Comprehension:")
+evens = [x for x in range(20) if x % 2 == 0]
+print(f"  Even numbers: {evens}")
+
+print("\\nDictionary Comprehension:")
+squares = {x: x**2 for x in range(1, 6)}
+print(f"  Squares: {squares}")`,
+
+      fibonacci: `# Fibonacci Sequence Generator
 def fibonacci(n):
     """Generate first n Fibonacci numbers"""
+    if n <= 0:
+        return []
+    elif n == 1:
+        return [0]
+    
     fib = [0, 1]
-    for i in range(2, n):
-        fib.append(fib[i-1] + fib[i-2])
-    return fib[:n]
+    while len(fib) < n:
+        fib.append(fib[-1] + fib[-2])
+    return fib
 
-# Generate first 15 Fibonacci numbers
-result = fibonacci(15)
-print("Fibonacci Sequence:")
-print(result)
+# Generate sequence
+n = 15
+sequence = fibonacci(n)
+print(f"First {n} Fibonacci numbers:")
+print(sequence)
 
-# Calculate golden ratio approximation
-for i in range(5, 15):
-    ratio = result[i] / result[i-1]
-    print(f"F({i})/F({i-1}) = {ratio:.6f}")`,
+# Golden ratio approximation
+print("\\nGolden Ratio approximations:")
+for i in range(8, n):
+    ratio = sequence[i] / sequence[i-1]
+    print(f"  F({i})/F({i-1}) = {ratio:.10f}")
 
-      factorial: `# Factorial Calculator
-def factorial(n):
-    """Calculate factorial recursively"""
-    if n <= 1:
-        return 1
-    return n * factorial(n - 1)
+print(f"\\nActual Golden Ratio ≈ 1.6180339887")`,
 
-def factorial_iterative(n):
-    """Calculate factorial iteratively"""
-    result = 1
-    for i in range(2, n + 1):
-        result *= i
-    return result
-
-# Calculate factorials
-for i in range(10):
-    print(f"{i}! = {factorial(i)}")`,
-
-      prime: `# Prime Number Generator
+      primes: `# Prime Number Algorithms
 def is_prime(n):
-    """Check if a number is prime"""
+    """Check if n is prime"""
     if n < 2:
         return False
-    for i in range(2, int(n**0.5) + 1):
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    for i in range(3, int(n**0.5) + 1, 2):
         if n % i == 0:
             return False
     return True
 
 def sieve_of_eratosthenes(limit):
-    """Generate primes using Sieve of Eratosthenes"""
-    sieve = [True] * (limit + 1)
-    sieve[0] = sieve[1] = False
+    """Find all primes up to limit using the Sieve"""
+    is_prime_arr = [True] * (limit + 1)
+    is_prime_arr[0] = is_prime_arr[1] = False
     
     for i in range(2, int(limit**0.5) + 1):
-        if sieve[i]:
+        if is_prime_arr[i]:
             for j in range(i*i, limit + 1, i):
-                sieve[j] = False
+                is_prime_arr[j] = False
     
-    return [i for i, is_p in enumerate(sieve) if is_p]
+    return [i for i, prime in enumerate(is_prime_arr) if prime]
 
-# Find primes up to 100
-primes = sieve_of_eratosthenes(100)
-print(f"Primes up to 100 ({len(primes)} total):")
-print(primes)`,
+# Find primes
+limit = 100
+primes = sieve_of_eratosthenes(limit)
+print(f"Prime numbers up to {limit}:")
+print(primes)
+print(f"\\nTotal: {len(primes)} primes")
 
-      numpy: `# NumPy Example - Click 'numpy' pill first!
+# Twin primes
+twins = [(p, p+2) for p in primes if p+2 in primes]
+print(f"\\nTwin primes: {twins}")`,
+
+      classes: `# Object-Oriented Programming
+class Animal:
+    """Base class for animals"""
+    def __init__(self, name, species):
+        self.name = name
+        self.species = species
+    
+    def speak(self):
+        return "Some sound"
+    
+    def __str__(self):
+        return f"{self.name} the {self.species}"
+
+class Dog(Animal):
+    """Dog class inheriting from Animal"""
+    def __init__(self, name, breed):
+        super().__init__(name, "Dog")
+        self.breed = breed
+    
+    def speak(self):
+        return "Woof!"
+    
+    def fetch(self, item):
+        return f"{self.name} fetches the {item}!"
+
+class Cat(Animal):
+    """Cat class inheriting from Animal"""
+    def __init__(self, name, indoor=True):
+        super().__init__(name, "Cat")
+        self.indoor = indoor
+    
+    def speak(self):
+        return "Meow!"
+
+# Create instances
+dog = Dog("Buddy", "Golden Retriever")
+cat = Cat("Whiskers")
+
+print(dog)
+print(f"  Says: {dog.speak()}")
+print(f"  {dog.fetch('ball')}")
+
+print(f"\\n{cat}")
+print(f"  Says: {cat.speak()}")
+print(f"  Indoor cat: {cat.indoor}")`,
+
+      numpy: `# NumPy - Install by clicking the 'numpy' button above
 import numpy as np
 
 # Create arrays
 a = np.array([1, 2, 3, 4, 5])
 b = np.linspace(0, 10, 5)
 
-print("Array a:", a)
-print("Array b:", b)
-print("a + b:", a + b)
-print("a * b:", a * b)
+print("Array Operations:")
+print(f"  a = {a}")
+print(f"  b = {b}")
+print(f"  a + b = {a + b}")
+print(f"  a * b = {a * b}")
 
 # Matrix operations
+print("\\nMatrix Operations:")
 matrix = np.array([[1, 2], [3, 4]])
-print("\\nMatrix:\\n", matrix)
-print("Determinant:", np.linalg.det(matrix))
-print("Inverse:\\n", np.linalg.inv(matrix))
+print(f"Matrix:\\n{matrix}")
+print(f"Determinant: {np.linalg.det(matrix):.2f}")
+print(f"Transpose:\\n{matrix.T}")
 
 # Statistics
+print("\\nStatistics on random data:")
 data = np.random.randn(1000)
-print(f"\\nRandom data stats:")
-print(f"Mean: {np.mean(data):.4f}")
-print(f"Std: {np.std(data):.4f}")`,
+print(f"  Mean: {np.mean(data):.4f}")
+print(f"  Std Dev: {np.std(data):.4f}")
+print(f"  Min: {np.min(data):.4f}")
+print(f"  Max: {np.max(data):.4f}")`,
 
-      matplotlib: `# Matplotlib Example - Click 'matplotlib' & 'numpy' pills first!
+      matplotlib: `# Matplotlib - Install 'numpy' and 'matplotlib' first
 import numpy as np
 import matplotlib.pyplot as plt
-import io
-import base64
+import io, base64
 
-# Create data
-x = np.linspace(0, 2 * np.pi, 100)
+# Generate data
+x = np.linspace(0, 4 * np.pi, 200)
 y1 = np.sin(x)
 y2 = np.cos(x)
+y3 = np.sin(x) * np.exp(-x/10)
 
-# Create plot
-plt.figure(figsize=(10, 6))
-plt.plot(x, y1, 'b-', label='sin(x)', linewidth=2)
-plt.plot(x, y2, 'r--', label='cos(x)', linewidth=2)
-plt.fill_between(x, y1, alpha=0.3)
-plt.xlabel('x')
-plt.ylabel('y')
-plt.title('Trigonometric Functions')
-plt.legend()
-plt.grid(True, alpha=0.3)
+# Create figure
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+fig.patch.set_facecolor('#18181b')
 
-# Save to base64 for display
+# Plot 1: Sine and Cosine
+ax1.set_facecolor('#0f0f14')
+ax1.plot(x, y1, 'c-', label='sin(x)', linewidth=2)
+ax1.plot(x, y2, 'm--', label='cos(x)', linewidth=2)
+ax1.fill_between(x, y1, alpha=0.3, color='cyan')
+ax1.set_title('Trigonometric Functions', color='white', fontsize=12)
+ax1.set_xlabel('x', color='#a1a1aa')
+ax1.set_ylabel('y', color='#a1a1aa')
+ax1.legend(facecolor='#27272a', labelcolor='white')
+ax1.grid(True, alpha=0.3, color='#3f3f46')
+ax1.tick_params(colors='#a1a1aa')
+for spine in ax1.spines.values():
+    spine.set_color('#3f3f46')
+
+# Plot 2: Damped sine wave
+ax2.set_facecolor('#0f0f14')
+ax2.plot(x, y3, 'lime', linewidth=2, label='Damped sine')
+ax2.fill_between(x, y3, alpha=0.3, color='lime')
+ax2.set_title('Damped Oscillation', color='white', fontsize=12)
+ax2.set_xlabel('x', color='#a1a1aa')
+ax2.legend(facecolor='#27272a', labelcolor='white')
+ax2.grid(True, alpha=0.3, color='#3f3f46')
+ax2.tick_params(colors='#a1a1aa')
+for spine in ax2.spines.values():
+    spine.set_color('#3f3f46')
+
+plt.tight_layout()
+
+# Save to base64
 buf = io.BytesIO()
-plt.savefig(buf, format='png', dpi=100, bbox_inches='tight', 
-            facecolor='#18181b', edgecolor='none')
+plt.savefig(buf, format='png', dpi=100, facecolor='#18181b', edgecolor='none')
 buf.seek(0)
-img_base64 = base64.b64encode(buf.read()).decode('utf-8')
+print("__PLOT__:" + base64.b64encode(buf.read()).decode())
 plt.close()
 
-# This will be captured by our output handler
-print(f"__PLOT__:{img_base64}")
-print("Plot generated successfully!")`,
+print("Plot rendered successfully!")`,
 
-      pandas: `# Pandas Example - Click 'pandas' pill first!
+      pandas: `# Pandas - Install by clicking the 'pandas' button above
 import pandas as pd
 
 # Create a DataFrame
 data = {
     'Name': ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve'],
     'Age': [25, 30, 35, 28, 32],
-    'City': ['NYC', 'LA', 'Chicago', 'Houston', 'Phoenix'],
-    'Salary': [70000, 85000, 90000, 75000, 80000]
+    'Department': ['Engineering', 'Marketing', 'Engineering', 'HR', 'Marketing'],
+    'Salary': [75000, 65000, 85000, 60000, 70000],
+    'Years': [3, 5, 8, 2, 6]
 }
 
 df = pd.DataFrame(data)
-print("DataFrame:")
-print(df)
-print("\\nBasic Statistics:")
+
+print("Employee DataFrame:")
+print(df.to_string(index=False))
+
+print("\\n" + "="*50)
+print("\\nStatistics:")
 print(df.describe())
-print("\\nAverage salary:", df['Salary'].mean())
-print("Oldest person:", df.loc[df['Age'].idxmax(), 'Name'])`,
 
-      statistics: `# Statistics Example
-import statistics
-import random
+print("\\nGrouped by Department:")
+dept_stats = df.groupby('Department').agg({
+    'Salary': ['mean', 'max'],
+    'Years': 'mean'
+}).round(2)
+print(dept_stats)
 
-# Generate sample data
-data = [random.gauss(100, 15) for _ in range(100)]
+print(f"\\nHighest Paid: {df.loc[df['Salary'].idxmax(), 'Name']}")
+print(f"Average Age: {df['Age'].mean():.1f} years")`,
 
-print("Statistical Analysis")
-print("=" * 40)
-print(f"Sample size: {len(data)}")
-print(f"Mean: {statistics.mean(data):.2f}")
-print(f"Median: {statistics.median(data):.2f}")
-print(f"Mode: {statistics.mode([round(x, -1) for x in data]):.0f}")
-print(f"Std Dev: {statistics.stdev(data):.2f}")
-print(f"Variance: {statistics.variance(data):.2f}")
-print(f"Min: {min(data):.2f}")
-print(f"Max: {max(data):.2f}")
+      requests: `# HTTP Requests with micropip/pyodide-http
+import json
+from urllib.request import urlopen
 
-# Quartiles
-sorted_data = sorted(data)
-n = len(sorted_data)
-q1 = sorted_data[n // 4]
-q3 = sorted_data[3 * n // 4]
-print(f"Q1: {q1:.2f}")
-print(f"Q3: {q3:.2f}")
-print(f"IQR: {q3 - q1:.2f}")`
+# Fetch data from a public API
+url = "https://jsonplaceholder.typicode.com/users/1"
+print(f"Fetching: {url}\\n")
+
+try:
+    with urlopen(url) as response:
+        data = json.loads(response.read().decode())
+    
+    print("User Information:")
+    print(f"  Name: {data['name']}")
+    print(f"  Username: {data['username']}")
+    print(f"  Email: {data['email']}")
+    print(f"  Phone: {data['phone']}")
+    print(f"  Website: {data['website']}")
+    print(f"\\nAddress:")
+    addr = data['address']
+    print(f"  {addr['street']}, {addr['suite']}")
+    print(f"  {addr['city']}, {addr['zipcode']}")
+    print(f"\\nCompany: {data['company']['name']}")
+except Exception as e:
+    print(f"Error: {e}")`
     };
 
-    // Initialize Pyodide
-    async function initPyodide() {
-      try {
-        pyodide = await loadPyodide();
-        
-        // Setup stdout/stderr capture
-        pyodide.runPython(`
-import sys
-from io import StringIO
-
-class OutputCapture:
-    def __init__(self):
-        self.output = []
-    
-    def write(self, text):
-        if text.strip():
-            self.output.append(text)
-    
-    def flush(self):
-        pass
-    
-    def get_output(self):
-        result = ''.join(self.output)
-        self.output = []
-        return result
-
-_stdout_capture = OutputCapture()
-_stderr_capture = OutputCapture()
-sys.stdout = _stdout_capture
-sys.stderr = _stderr_capture
-        `);
-
-        statusDot.classList.add('ready');
-        statusText.textContent = 'Python Ready';
-        runBtn.disabled = false;
-        appendOutput('Python environment loaded successfully!', 'success');
-        appendOutput('Click on library pills to install packages.', 'info');
-      } catch (error) {
-        statusText.textContent = 'Failed to load';
-        appendOutput(`Error loading Python: ${error.message}`, 'error');
-      }
-    }
-
-    // Install a library
-    async function installLibrary(lib) {
-      if (installedLibs.has(lib) || !pyodide) return;
-
-      const pill = document.querySelector(`[data-lib="${lib}"]`);
-      pill.classList.add('loading');
-      appendOutput(`Installing ${lib}...`, 'info');
-
-      try {
-        await pyodide.loadPackage(lib === 'sklearn' ? 'scikit-learn' : lib);
-        installedLibs.add(lib);
-        pill.classList.remove('loading');
-        pill.classList.add('installed');
-        appendOutput(`${lib} installed successfully!`, 'success');
-      } catch (error) {
-        pill.classList.remove('loading');
-        appendOutput(`Failed to install ${lib}: ${error.message}`, 'error');
-      }
-    }
-
-    // Run Python code
-    async function runCode() {
-      if (!pyodide || isRunning) return;
-
-      const code = editor.value;
-      if (!code.trim()) return;
-
-      isRunning = true;
-      runBtn.disabled = true;
-      runBtn.innerHTML = '<div class="spinner"></div> Running...';
-      plotContainer.classList.remove('visible');
-      plotContainer.innerHTML = '';
-
-      try {
-        // Clear previous output captures
-        pyodide.runPython(`
-_stdout_capture.output = []
-_stderr_capture.output = []
-        `);
-
-        // Run the code
-        await pyodide.runPythonAsync(code);
-
-        // Get captured output
-        const stdout = pyodide.runPython('_stdout_capture.get_output()');
-        const stderr = pyodide.runPython('_stderr_capture.get_output()');
-
-        if (stdout) {
-          // Check for plot output
-          const lines = stdout.split('\n');
-          for (const line of lines) {
-            if (line.startsWith('__PLOT__:')) {
-              const base64 = line.substring(9);
-              plotContainer.innerHTML = `<img src="data:image/png;base64,${base64}" alt="Plot">`;
-              plotContainer.classList.add('visible');
-            } else if (line.trim()) {
-              appendOutput(line, 'normal');
-            }
-          }
-        }
-
-        if (stderr) {
-          appendOutput(stderr, 'error');
-        }
-
-        if (!stdout && !stderr) {
-          appendOutput('Code executed successfully (no output)', 'success');
-        }
-      } catch (error) {
-        appendOutput(error.message, 'error');
-      } finally {
-        isRunning = false;
-        runBtn.disabled = false;
-        runBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Run`;
-      }
-    }
-
-    // Append output to console
+    // ========== Helper Functions ==========
     function appendOutput(text, type = 'normal') {
       const line = document.createElement('div');
-      line.className = `output-line output-${type}`;
+      line.className = 'out-line' + (type !== 'normal' ? ` out-${type}` : '');
       line.textContent = text;
       output.appendChild(line);
       output.scrollTop = output.scrollHeight;
     }
 
-    // Update line numbers
     function updateLineNumbers() {
       const lines = editor.value.split('\n').length;
-      lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+      lineNums.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
     }
 
-    // Event Listeners
+    function setRunning(running) {
+      isRunning = running;
+      runBtn.disabled = running || !pyodide;
+      runBtn.innerHTML = running 
+        ? '<div class="spinner"></div> Running...'
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Run Code`;
+    }
+
+    // ========== Initialize Pyodide ==========
+    async function initPyodide() {
+      try {
+        pyodide = await loadPyodide();
+        
+        // Setup output capture
+        await pyodide.runPythonAsync(`
+import sys
+from io import StringIO
+
+class OutputCapture:
+    def __init__(self):
+        self.data = []
+    def write(self, s):
+        if s.strip():
+            self.data.append(s)
+    def flush(self):
+        pass
+    def get(self):
+        result = ''.join(self.data)
+        self.data = []
+        return result
+
+_stdout = OutputCapture()
+_stderr = OutputCapture()
+sys.stdout = _stdout
+sys.stderr = _stderr
+        `);
+
+        statusDot.classList.add('ready');
+        statusText.textContent = 'Python Ready';
+        runBtn.disabled = false;
+        appendOutput('Python environment loaded!', 'success');
+        appendOutput('Click package buttons to install libraries like NumPy and Matplotlib.', 'info');
+      } catch (err) {
+        statusText.textContent = 'Load Failed';
+        appendOutput('Failed to load Python: ' + err.message, 'error');
+      }
+    }
+
+    // ========== Install Package ==========
+    async function installPackage(pkg) {
+      if (!pyodide || installedPkgs.has(pkg)) return;
+      
+      const pill = document.querySelector(`[data-pkg="${pkg}"]`);
+      pill.classList.add('loading');
+      appendOutput(`Installing ${pkg}...`, 'info');
+
+      try {
+        const actualPkg = pkg === 'sklearn' ? 'scikit-learn' : pkg;
+        await pyodide.loadPackage(actualPkg);
+        installedPkgs.add(pkg);
+        pill.classList.remove('loading');
+        pill.classList.add('installed');
+        appendOutput(`${pkg} installed successfully!`, 'success');
+      } catch (err) {
+        pill.classList.remove('loading');
+        appendOutput(`Failed to install ${pkg}: ${err.message}`, 'error');
+      }
+    }
+
+    // ========== Run Code ==========
+    async function runCode() {
+      if (!pyodide || isRunning) return;
+      
+      const code = editor.value.trim();
+      if (!code) return;
+
+      setRunning(true);
+      plotArea.classList.remove('visible');
+      plotArea.innerHTML = '';
+
+      try {
+        // Clear captures
+        await pyodide.runPythonAsync('_stdout.data = []; _stderr.data = []');
+        
+        // Execute code
+        await pyodide.runPythonAsync(code);
+
+        // Get output
+        const stdout = pyodide.runPython('_stdout.get()');
+        const stderr = pyodide.runPython('_stderr.get()');
+
+        if (stdout) {
+          for (const line of stdout.split('\n')) {
+            if (line.startsWith('__PLOT__:')) {
+              const b64 = line.slice(9);
+              plotArea.innerHTML = `<img src="data:image/png;base64,${b64}" alt="Plot">`;
+              plotArea.classList.add('visible');
+            } else if (line.trim()) {
+              appendOutput(line);
+            }
+          }
+        }
+
+        if (stderr) appendOutput(stderr, 'error');
+        if (!stdout && !stderr) appendOutput('Executed (no output)', 'success');
+
+      } catch (err) {
+        appendOutput(err.message, 'error');
+      } finally {
+        setRunning(false);
+      }
+    }
+
+    // ========== Event Listeners ==========
     editor.addEventListener('input', updateLineNumbers);
-    editor.addEventListener('scroll', () => {
-      lineNumbers.scrollTop = editor.scrollTop;
-    });
+    editor.addEventListener('scroll', () => lineNums.scrollTop = editor.scrollTop);
 
     editor.addEventListener('keydown', (e) => {
-      // Handle Tab
+      // Ctrl+Enter to run
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+        return;
+      }
+      
+      // Tab handling
       if (e.key === 'Tab') {
         e.preventDefault();
         const start = editor.selectionStart;
         const end = editor.selectionEnd;
-        editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+        editor.value = editor.value.slice(0, start) + '    ' + editor.value.slice(end);
         editor.selectionStart = editor.selectionEnd = start + 4;
         updateLineNumbers();
-      }
-
-      // Handle Ctrl+Enter to run
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        runCode();
       }
     });
 
     runBtn.addEventListener('click', runCode);
-
+    
     clearBtn.addEventListener('click', () => {
       editor.value = '';
+      output.innerHTML = '';
+      plotArea.innerHTML = '';
+      plotArea.classList.remove('visible');
       updateLineNumbers();
     });
 
-    clearOutputBtn.addEventListener('click', () => {
+    clearOutput.addEventListener('click', () => {
       output.innerHTML = '';
-      plotContainer.classList.remove('visible');
-      plotContainer.innerHTML = '';
+      plotArea.innerHTML = '';
+      plotArea.classList.remove('visible');
     });
 
-    examplesSelect.addEventListener('change', (e) => {
-      if (e.target.value && examples[e.target.value]) {
-        editor.value = examples[e.target.value];
+    examples.addEventListener('change', (e) => {
+      if (e.target.value && codeExamples[e.target.value]) {
+        editor.value = codeExamples[e.target.value];
         updateLineNumbers();
-        e.target.value = '';
+        output.innerHTML = '';
+        plotArea.classList.remove('visible');
       }
+      e.target.value = '';
     });
 
-    libraryPills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        installLibrary(pill.dataset.lib);
-      });
+    pkgPills.forEach(pill => {
+      pill.addEventListener('click', () => installPackage(pill.dataset.pkg));
     });
 
-    // Initialize
+    // ========== Initialize ==========
     updateLineNumbers();
     initPyodide();
   </script>
